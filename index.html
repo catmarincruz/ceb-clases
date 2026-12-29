@@ -84,6 +84,7 @@ h1,h2,h3{font-family:"Anton", "Bebas Neue", sans-serif; text-transform:uppercase
 .btn-danger{background:transparent; border-color:var(--border); color:var(--ink-soft);}
 .btn-sm{padding:6px 11px; font-size:12px;}
 .select-sm{padding:6px 8px; font-size:12px; font-family:"Poppins", sans-serif; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); color:var(--ink);}
+.input-sm{width:72px; padding:6px 8px; font-size:12px; font-family:"Poppins", sans-serif; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); color:var(--ink);}
 .btn[disabled]{opacity:.5; cursor:not-allowed;}
 .banner{padding:11px 16px; font-size:13.5px; margin-bottom:18px; display:flex; align-items:center; gap:10px; border:1px solid var(--border);}
 .banner-warn{background:var(--surface-2); color:var(--ink); border-color:var(--ink-faint);}
@@ -183,7 +184,7 @@ a{color:var(--accent);}
    algo como:
    https://script.google.com/macros/s/AKfycb.../exec
    ===================================================================== */
-var API_URL = "https://script.google.com/macros/s/AKfycbynpei_NsU8mH8eh_NUwKEULr2lJbDiNxX7ypWYYxbQy9siM4V3kptUBHLZAypFPzuu-w/exec";
+var API_URL = "https://script.google.com/macros/s/AKfycbyDcmI-8GiT49ZhkSp6KpHtqsSlsBerqKiUFxp0udmvzXUFWBtF6LT0RIxWRRk2bTTtVA/exec";
 
 var DAY_TO_ISO = {
   'lunes': 1, 'martes': 2, 'miercoles': 3, 'miércoles': 3,
@@ -742,17 +743,15 @@ function renderCalendarioDayDetail(fecha, cands){
 function viewSocios(){
   var out = '';
   out += viewPagosPendientes();
-  out += '<div class="panel"><h3>Socios</h3><p class="panel-desc">Saldo de clases autorizadas. Ajusta +/- cuando un alumno pague o uses un crédito manualmente.</p>';
+  out += '<div class="panel"><h3>Socios</h3><p class="panel-desc">Saldo de clases autorizadas. Escribe la cantidad de clases a sumar (o un número negativo para restar) y haz clic en "Aplicar".</p>';
   state.deportistas.filter(function(d){ return d.estado === 'activo'; })
     .sort(function(a,b){ return a.nombre.localeCompare(b.nombre); })
     .forEach(function(d){
       out += '<div class="roster-row">';
       out += '<div class="row-grow">'+esc(d.nombre)+(d.mes_autorizado?' <span class="muted" style="font-size:12px;">· autorizado: '+esc(d.mes_autorizado)+'</span>':' <span class="muted" style="font-size:12px;">· sin mes autorizado</span>')+'</div>';
       out += '<span class="tabular" style="min-width:70px;">'+d.clases_disponibles+' clases</span>';
-      out += '<button type="button" class="btn btn-sm" data-action="ajustar" data-id="'+d.id+'" data-delta="-1">-1</button>';
-      out += '<button type="button" class="btn btn-sm btn-primary" data-action="ajustar" data-id="'+d.id+'" data-delta="1">+1</button>';
-      out += '<button type="button" class="btn btn-sm btn-primary" data-action="ajustar" data-id="'+d.id+'" data-delta="4">+4</button>';
-      out += '<button type="button" class="btn btn-sm btn-primary" data-action="ajustar" data-id="'+d.id+'" data-delta="8">+8</button>';
+      out += '<input type="number" class="input-sm" data-delta-input="'+d.id+'" placeholder="± clases" step="1">';
+      out += '<button type="button" class="btn btn-sm btn-primary" data-action="ajustar" data-id="'+d.id+'">Aplicar</button>';
       out += '<select class="select-sm" data-mes-manual="'+d.id+'">'+monthOptionsHtml(d.mes_autorizado)+'</select>';
       out += '<button type="button" class="btn btn-sm" data-action="fijar-mes" data-id="'+d.id+'">Fijar mes</button>';
       out += '</div>';
@@ -845,7 +844,12 @@ document.getElementById('app').addEventListener('click', function(e){
   else if (action === 'set-tab') { local.tab = t.dataset.tab; render(); }
   else if (action === 'reservar') { var occ = { fecha: t.dataset.fecha, id_horario: t.dataset.horario }; ensureIdentity(function(){ reservar(occ); }); }
   else if (action === 'cancelar') cancelar(t.dataset.reserva);
-  else if (action === 'ajustar') ajustarSaldo(t.dataset.id, Number(t.dataset.delta));
+  else if (action === 'ajustar') {
+    var inputDelta = document.querySelector('[data-delta-input="'+t.dataset.id+'"]');
+    var delta = inputDelta ? Number(inputDelta.value) : NaN;
+    if (!inputDelta || inputDelta.value.trim() === '' || !isFinite(delta) || delta === 0) { showToast('Escribe una cantidad de clases (puede ser negativa) antes de aplicar.'); return; }
+    ajustarSaldo(t.dataset.id, delta);
+  }
   else if (action === 'autorizar') {
     var selPago = document.querySelector('[data-mes-pago="'+t.dataset.pago+'"]');
     autorizarPago(t.dataset.pago, selPago ? selPago.value : '');
