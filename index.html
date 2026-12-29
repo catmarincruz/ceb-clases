@@ -184,7 +184,7 @@ a{color:var(--accent);}
    algo como:
    https://script.google.com/macros/s/AKfycb.../exec
    ===================================================================== */
-var API_URL = "https://script.google.com/macros/s/AKfycbyDcmI-8GiT49ZhkSp6KpHtqsSlsBerqKiUFxp0udmvzXUFWBtF6LT0RIxWRRk2bTTtVA/exec";
+var API_URL = "https://script.google.com/macros/s/AKfycbz7HlXwUTNwpIfbNovzN9jC2sMH9HYxtsXM5C6ygLtJ6C09vJ5kPPIhzeFAXnPlijqu/exec";
 
 var DAY_TO_ISO = {
   'lunes': 1, 'martes': 2, 'miercoles': 3, 'miércoles': 3,
@@ -781,9 +781,32 @@ function viewPagosPendientes(){
   return out;
 }
 
+function viewListaReservas(){
+  var listaOccs = computeOccurrences(4, 4); // 4 semanas atrás y 4 adelante, orden ascendente por fecha
+  var out = '<div class="panel"><h3>Quién reservó por día</h3><p class="panel-desc">Lista de quién se ha inscrito en cada clase liberada, pasada y futura (no requiere marcar nada).</p>';
+  if (!listaOccs.length) out += '<p class="muted">No hay clases liberadas en este período.</p>';
+  listaOccs.forEach(function(o){
+    var ocupadas = reservasDe(o.fecha, o.id_horario);
+    out += '<div style="padding:8px 0; border-bottom:1px solid var(--border);">';
+    out += '<div class="eyebrow">'+esc(DAY_LABEL[o.day])+' '+fmtDateShort(o.dateObj)+' · '+esc(o.horario)+' <span class="muted">('+ocupadas.length+'/'+o.cupo_maximo+')</span></div>';
+    if (!ocupadas.length) {
+      out += '<p class="muted" style="margin:4px 0;">Nadie ha reservado.</p>';
+    } else {
+      out += '<p style="margin:4px 0;">'+ocupadas.map(function(r){
+        var dep = deportistaById(r.id_deportista);
+        return esc(dep ? dep.nombre : r.id_deportista);
+      }).join(', ')+'</p>';
+    }
+    out += '</div>';
+  });
+  out += '</div>';
+  return out;
+}
+
 function viewAsistencia(){
   var occs = computeOccurrences(2, 0).slice().reverse();
-  var out = '<div class="panel"><h3>Asistencia</h3><p class="panel-desc">Marca quién asistió realmente (se guarda en tu hoja de asistencia existente).</p>';
+  var out = viewListaReservas();
+  out += '<div class="panel"><h3>Marcar asistencia</h3><p class="panel-desc">Marca quién asistió realmente (se guarda en tu hoja de asistencia existente).</p>';
   if (!occs.length) out += '<p class="muted">No hay clases en este período.</p>';
   occs.forEach(function(o){
     var ocupadas = reservasDe(o.fecha, o.id_horario);
