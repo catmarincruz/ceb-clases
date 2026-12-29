@@ -83,6 +83,7 @@ h1,h2,h3{font-family:"Anton", "Bebas Neue", sans-serif; text-transform:uppercase
 .btn-primary:hover{background:var(--accent-strong); border-color:var(--accent-strong);}
 .btn-danger{background:transparent; border-color:var(--border); color:var(--ink-soft);}
 .btn-sm{padding:6px 11px; font-size:12px;}
+.select-sm{padding:6px 8px; font-size:12px; font-family:"Poppins", sans-serif; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); color:var(--ink);}
 .btn[disabled]{opacity:.5; cursor:not-allowed;}
 .banner{padding:11px 16px; font-size:13.5px; margin-bottom:18px; display:flex; align-items:center; gap:10px; border:1px solid var(--border);}
 .banner-warn{background:var(--surface-2); color:var(--ink); border-color:var(--ink-faint);}
@@ -98,6 +99,23 @@ h1,h2,h3{font-family:"Anton", "Bebas Neue", sans-serif; text-transform:uppercase
 .week-label{font-size:12.5px; font-weight:400; color:var(--ink-faint); margin:22px 0 10px; text-transform:uppercase; letter-spacing:.08em; font-family:"Anton", sans-serif;}
 .week-label:first-of-type{margin-top:0;}
 .occ-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:12px;}
+.cal-nav{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;}
+.cal-month-label{font-family:"Anton", sans-serif; font-weight:400; text-transform:uppercase; font-size:16px; letter-spacing:.04em;}
+.cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:8px;}
+.cal-weekday{font-family:"Anton", sans-serif; font-weight:400; text-transform:uppercase; font-size:10.5px; letter-spacing:.06em; color:var(--ink-faint); text-align:center; padding:4px 0;}
+.cal-day{appearance:none; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); color:var(--ink); font-family:"Poppins", sans-serif; font-size:13px; padding:8px 4px; min-height:54px; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; cursor:default;}
+.cal-day.outside{opacity:.35;}
+.cal-day.today{border-color:var(--accent); border-width:2px;}
+.cal-day.has-class{cursor:pointer;}
+.cal-day.has-class:hover{border-color:var(--accent);}
+.cal-day.selected{background:var(--accent-soft); border-color:var(--accent);}
+.cal-daynum{font-weight:600;}
+.cal-dots{display:flex; gap:3px; flex-wrap:wrap; justify-content:center;}
+.cal-dot{width:6px; height:6px; border-radius:50%; background:var(--accent);}
+.cal-dot.going{background:var(--good);}
+.cal-dot.lleno{background:var(--ink-faint);}
+.day-detail{margin-top:4px;}
+@media (max-width:520px){ .cal-day{min-height:44px; font-size:11.5px; padding:6px 2px;} .cal-daynum{font-size:12px;} }
 .card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow);}
 .occ-day{font-family:"Anton", sans-serif; font-weight:400; font-size:16px; text-transform:uppercase; letter-spacing:.02em;}
 .occ-time{font-size:13px; color:var(--ink-soft); margin:2px 0 10px;}
@@ -165,7 +183,7 @@ a{color:var(--accent);}
    algo como:
    https://script.google.com/macros/s/AKfycb.../exec
    ===================================================================== */
-var API_URL = "https://script.google.com/macros/s/AKfycbz7HlXwUTNwpIfbNovzN9jC2sMH9HYxtsXM5C6ygLtJ6C09vJ5kPPIhzeFAXnPlijqu/exec";
+var API_URL = "https://script.google.com/macros/s/AKfycbynpei_NsU8mH8eh_NUwKEULr2lJbDiNxX7ypWYYxbQy9siM4V3kptUBHLZAypFPzuu-w/exec";
 
 var DAY_TO_ISO = {
   'lunes': 1, 'martes': 2, 'miercoles': 3, 'miércoles': 3,
@@ -173,8 +191,21 @@ var DAY_TO_ISO = {
 };
 var DAY_LABEL = { 1:'Lunes', 2:'Martes', 3:'Miércoles', 4:'Jueves', 5:'Viernes', 6:'Sábado', 7:'Domingo' };
 var MONTH_ABBR = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var MONTH_FULL = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var MESES_ES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function monthOptionsHtml(selected){
+  var now = new Date();
+  var out = '';
+  for (var i=-6;i<=12;i++){
+    var d = new Date(now.getFullYear(), now.getMonth()+i, 1);
+    var val = d.getFullYear()+'-'+pad2(d.getMonth()+1);
+    var label = MESES_ES[d.getMonth()]+' '+d.getFullYear();
+    out += '<option value="'+val+'"'+(val===selected?' selected':'')+'>'+esc(label)+'</option>';
+  }
+  return out;
+}
 
-var state = { deportistas: [], horarios: [], reservas: [], pagosPendientes: [], pinSet: false, loaded: false };
+var state = { deportistas: [], horarios: [], reservas: [], fechasClase: [], pagosPendientes: [], pinSet: false, loaded: false };
 var local = {
   memberId: localStorage.getItem('esgrima.memberId') || null,
   isAdmin: sessionStorage.getItem('esgrima.isAdmin') === '1',
@@ -183,7 +214,11 @@ var local = {
   readOnly: false,
   modal: null,
   modalError: '',
-  busy: false
+  busy: false,
+  calCursor: isoDate(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
+  calSelected: null,
+  adminCalCursor: isoDate(new Date(new Date().getFullYear(), new Date().getMonth(), 1)),
+  adminCalSelected: null
 };
 
 function esc(str){
@@ -217,15 +252,16 @@ function horarioById(id){
   return null;
 }
 
-function computeOccurrences(weeksBack, weeksForward){
-  var today = startOfDay(new Date());
-  var from = addDays(today, -weeksBack*7);
-  var to = addDays(today, weeksForward*7);
+// Candidatos: lo que el horario semanal normalmente generaría (para que la administradora
+// sepa qué fechas puede liberar en el calendario de administración). No implica que ya estén
+// liberadas para reservar — eso lo decide fechaLiberada()/state.fechasClase.
+function candidatosEntre(from, to){
   var out = [];
-  for (var d = from; d <= to; d = addDays(d,1)){
+  for (var d = startOfDay(from); d <= to; d = addDays(d,1)){
     var wd = isoWeekday(d);
     for (var i=0;i<state.horarios.length;i++){
       var h = state.horarios[i];
+      if (h.activo === false) continue; // horario desactivado por completo
       if (diaIso(h.dia_semana) === wd){
         out.push({ fecha: isoDate(d), dateObj: new Date(d), id_horario: h.id, horario: h.horario, cupo_maximo: h.cupo_maximo, day: wd });
       }
@@ -234,23 +270,54 @@ function computeOccurrences(weeksBack, weeksForward){
   out.sort(function(a,b){ return a.dateObj - b.dateObj || a.horario.localeCompare(b.horario); });
   return out;
 }
-function groupByWeek(occs){
+function fechaLiberada(idHorario, fecha){
+  return state.fechasClase.some(function(f){ return f.id_horario === idHorario && f.fecha === fecha; });
+}
+// Ocurrencias reservables: solo fechas que la administradora liberó a mano (ver Calendario),
+// cruzadas con horarios activos. Ya no se asume que "todo martes PM" tenga clase: debe estar
+// en state.fechasClase.
+function occurrencesBetween(from, to){
+  var fromIso = isoDate(startOfDay(from));
+  var toIso = isoDate(startOfDay(to));
+  var out = [];
+  state.fechasClase.forEach(function(f){
+    if (f.fecha < fromIso || f.fecha > toIso) return;
+    var h = horarioById(f.id_horario);
+    if (!h || h.activo === false) return;
+    var d = new Date(f.fecha+'T00:00:00');
+    out.push({ fecha: f.fecha, dateObj: d, id_horario: h.id, horario: h.horario, cupo_maximo: h.cupo_maximo, day: isoWeekday(d) });
+  });
+  out.sort(function(a,b){ return a.dateObj - b.dateObj || a.horario.localeCompare(b.horario); });
+  return out;
+}
+function computeOccurrences(weeksBack, weeksForward){
   var today = startOfDay(new Date());
-  var thisMonday = mondayOf(today);
-  var groups = []; var byStart = {};
-  occs.forEach(function(o){
-    var wk = isoDate(mondayOf(o.dateObj));
-    if (!byStart[wk]) { byStart[wk] = []; groups.push(wk); }
-    byStart[wk].push(o);
-  });
-  groups.sort();
-  return groups.map(function(wk){
-    var wkDate = new Date(wk);
-    var diffWeeks = Math.round((wkDate - thisMonday)/(7*86400000));
-    var label = diffWeeks === 0 ? 'Esta semana' : diffWeeks === 1 ? 'Próxima semana' :
-      diffWeeks === -1 ? 'Semana pasada' : 'Semana del '+fmtDateShort(wkDate);
-    return { label: label, items: byStart[wk] };
-  });
+  return occurrencesBetween(addDays(today, -weeksBack*7), addDays(today, weeksForward*7));
+}
+function computeOccurrencesForMonth(year, month){
+  return occurrencesBetween(new Date(year, month, 1), new Date(year, month+1, 0));
+}
+function findNextOccurrence(){
+  var today = startOfDay(new Date());
+  var occs = occurrencesBetween(today, addDays(today, 60));
+  return occs.length ? occs[0] : null;
+}
+function addMonths(isoStr, delta){
+  var d = new Date(isoStr+'T00:00:00');
+  return new Date(d.getFullYear(), d.getMonth()+delta, 1);
+}
+function buildMonthGrid(year, month){
+  var first = new Date(year, month, 1);
+  var gridStart = mondayOf(first);
+  var days = [];
+  for (var i=0;i<42;i++){
+    var d = addDays(gridStart, i);
+    days.push({ dateObj: d, fecha: isoDate(d), inMonth: d.getMonth()===month });
+  }
+  while (days.length > 35 && days.slice(-7).every(function(x){ return !x.inMonth; })) days.splice(-7,7);
+  var weeks = [];
+  for (var w=0; w<days.length; w+=7) weeks.push(days.slice(w,w+7));
+  return weeks;
 }
 function reservasDe(fecha, idHorario){
   return state.reservas.filter(function(r){ return r.fecha_clase === fecha && r.id_horario === idHorario; });
@@ -277,6 +344,10 @@ var ERROR_MSG = {
   PAGO_INVALIDO: 'No encontramos ese pago en la planilla.',
   PAGO_YA_AUTORIZADO: 'Ese pago ya había sido autorizado.',
   PLAN_SIN_CLASES: 'Ese plan no otorga clases.',
+  HORARIO_INACTIVO: 'Ese horario no está activo este mes.',
+  DATOS_INCOMPLETOS: 'Faltan datos para completar la acción.',
+  MES_NO_AUTORIZADO: 'Tu mes aún no está autorizado para reservar. Habla con la administración del club.',
+  FECHA_NO_LIBERADA: 'Ese día aún no está habilitado para reservar. Habla con la administración del club.',
   SERVIDOR_OCUPADO: 'El servidor está ocupado, intenta de nuevo en un momento.',
   ERROR_SERVIDOR: 'Hubo un error inesperado.'
 };
@@ -303,6 +374,7 @@ function cargarEstado(){
     state.deportistas = data.deportistas || [];
     state.horarios = data.horarios || [];
     state.reservas = data.reservas || [];
+    state.fechasClase = data.fechasClase || [];
     state.pagosPendientes = data.pagosPendientes || [];
     state.pinSet = !!data.pinSet;
     state.loaded = true;
@@ -386,19 +458,58 @@ function ajustarSaldo(idDeportista, delta){
     }).catch(function(){ showToast('No se pudo ajustar el saldo.'); });
 }
 
-function autorizarPago(idPago){
+function autorizarPago(idPago, mesAutorizado){
   if (local.busy) return;
   local.busy = true;
-  apiPost({ action:'autorizar_pago', pin: local.adminPin, id_pago: idPago })
+  apiPost({ action:'autorizar_pago', pin: local.adminPin, id_pago: idPago, mes_autorizado: mesAutorizado })
     .then(function(res){
       local.busy = false;
       if (!res.ok) { showToast(errorMsg(res.error)); return; }
       state.pagosPendientes = state.pagosPendientes.filter(function(p){ return p.id_pago !== idPago; });
       var dep = deportistaById(res.id_deportista);
       if (dep) { dep.clases_disponibles = res.saldo_restante; dep.mes_autorizado = res.mes_autorizado; }
-      showToast('Pago autorizado: +'+res.n_clases+' clases.');
+      showToast('Pago autorizado: +'+res.n_clases+' clases, mes '+res.mes_autorizado+'.');
       render();
     }).catch(function(){ local.busy = false; showToast('No se pudo autorizar el pago.'); });
+}
+
+function fijarMes(idDeportista, mesAutorizado){
+  if (local.busy) return;
+  local.busy = true;
+  apiPost({ action:'fijar_mes', pin: local.adminPin, id_deportista: idDeportista, mes_autorizado: mesAutorizado })
+    .then(function(res){
+      local.busy = false;
+      if (!res.ok) { showToast(errorMsg(res.error)); return; }
+      var dep = deportistaById(idDeportista);
+      if (dep) dep.mes_autorizado = res.mes_autorizado;
+      showToast('Mes autorizado actualizado.');
+      render();
+    }).catch(function(){ local.busy = false; showToast('No se pudo actualizar el mes.'); });
+}
+
+function liberarFecha(idHorario, fecha){
+  if (local.busy) return;
+  local.busy = true;
+  apiPost({ action:'liberar_fecha', pin: local.adminPin, id_horario: idHorario, fecha: fecha })
+    .then(function(res){
+      local.busy = false;
+      if (!res.ok) { showToast(errorMsg(res.error)); return; }
+      if (!fechaLiberada(idHorario, fecha)) state.fechasClase.push({ id_horario: idHorario, fecha: fecha });
+      showToast('Fecha liberada: ya se puede reservar.');
+      render();
+    }).catch(function(){ local.busy = false; showToast('No se pudo liberar la fecha.'); });
+}
+function quitarFecha(idHorario, fecha){
+  if (local.busy) return;
+  local.busy = true;
+  apiPost({ action:'quitar_fecha', pin: local.adminPin, id_horario: idHorario, fecha: fecha })
+    .then(function(res){
+      local.busy = false;
+      if (!res.ok) { showToast(errorMsg(res.error)); return; }
+      state.fechasClase = state.fechasClase.filter(function(f){ return !(f.id_horario === idHorario && f.fecha === fecha); });
+      showToast('Fecha quitada: ya no se puede reservar.');
+      render();
+    }).catch(function(){ local.busy = false; showToast('No se pudo quitar la fecha.'); });
 }
 
 function guardarAsistencia(fecha, idHorario){
@@ -459,7 +570,7 @@ function renderBanner(){
 function renderAdminTabs(){
   var nav = document.getElementById('admin-tabs');
   if (!local.isAdmin) { nav.innerHTML = ''; return; }
-  var tabs = [['reservas','Reservas'],['socios','Socios'],['asistencia','Asistencia']];
+  var tabs = [['reservas','Reservas'],['socios','Socios'],['asistencia','Asistencia'],['calendario','Calendario']];
   nav.innerHTML = '<div class="tabs" role="tablist">' + tabs.map(function(t){
     return '<button type="button" class="tab" role="tab" aria-selected="'+(local.tab===t[0])+'" data-action="set-tab" data-tab="'+t[0]+'">'+t[1]+'</button>';
   }).join('') + '</div>';
@@ -470,6 +581,7 @@ function renderView(){
   if (!state.loaded) { root.innerHTML = '<div class="empty">Cargando…</div>'; return; }
   if (local.isAdmin && local.tab === 'socios') { root.innerHTML = viewSocios(); return; }
   if (local.isAdmin && local.tab === 'asistencia') { root.innerHTML = viewAsistencia(); return; }
+  if (local.isAdmin && local.tab === 'calendario') { root.innerHTML = viewCalendarioAdmin(); return; }
   root.innerHTML = viewReservas();
 }
 
@@ -479,39 +591,151 @@ function avatarCount(fecha, idHorario){
 
 function viewReservas(){
   if (!state.horarios.length){
-    return '<div class="empty">Aún no hay horarios cargados en la planilla. Agrega filas en la hoja <strong>horarios</strong> (con día y cupo).</div>';
+    return '<div class="empty">Aún no hay horarios cargados en la planilla. Agrega filas en la hoja <strong>horarios</strong> (con día, cupo y la columna "activo").</div>';
   }
-  var occs = computeOccurrences(0, 3);
-  if (!occs.length) return '<div class="empty">No hay clases próximas en las semanas siguientes.</div>';
-  var next = occs[0];
   var out = '';
-  out += '<div class="hero"><div><div class="hero-eyebrow">Próxima clase</div>';
-  out += '<div class="hero-title">'+esc(DAY_LABEL[next.day])+' '+fmtDateShort(next.dateObj)+' · '+esc(next.horario)+'</div></div>';
-  out += '<div class="hero-count tabular">'+avatarCount(next.fecha, next.id_horario)+'<small>de '+next.cupo_maximo+' cupos</small></div></div>';
+  var next = findNextOccurrence();
+  if (next){
+    out += '<div class="hero"><div><div class="hero-eyebrow">Próxima clase</div>';
+    out += '<div class="hero-title">'+esc(DAY_LABEL[next.day])+' '+fmtDateShort(next.dateObj)+' · '+esc(next.horario)+'</div></div>';
+    out += '<div class="hero-count tabular">'+avatarCount(next.fecha, next.id_horario)+'<small>de '+next.cupo_maximo+' cupos</small></div></div>';
+  }
 
-  var groups = groupByWeek(occs);
-  groups.forEach(function(g){
-    out += '<div class="week-label">'+esc(g.label)+'</div><div class="occ-grid">';
-    g.items.forEach(function(o){
-      var ocupadas = reservasDe(o.fecha, o.id_horario);
-      var lleno = ocupadas.length >= o.cupo_maximo;
-      var going = local.memberId && ocupadas.some(function(r){ return r.id_deportista === local.memberId; });
-      var miReserva = going ? ocupadas.filter(function(r){ return r.id_deportista === local.memberId; })[0] : null;
-      out += '<div class="card">';
-      out += '<div class="occ-day">'+esc(DAY_LABEL[o.day])+' '+fmtDateShort(o.dateObj)+'</div>';
-      out += '<div class="occ-time">'+esc(o.horario)+'</div>';
-      out += '<div class="occ-cupo'+(lleno?' lleno':'')+'">'+ocupadas.length+' / '+o.cupo_maximo+' cupos'+(lleno?' · lleno':'')+'</div>';
-      out += '<div class="occ-footer">';
-      out += going ? '<span class="going-badge">✓ Vas a ir</span>' : '<span></span>';
-      if (going){
-        out += '<button type="button" class="btn btn-sm" data-action="cancelar" data-reserva="'+miReserva.id_reserva+'">Cancelar</button>';
-      } else {
-        out += '<button type="button" class="btn btn-sm btn-primary" data-action="reservar" data-fecha="'+o.fecha+'" data-horario="'+o.id_horario+'"'+(lleno?' disabled':'')+'>'+(lleno?'Lleno':'Reservar')+'</button>';
+  var cur = new Date(local.calCursor+'T00:00:00');
+  var year = cur.getFullYear(), month = cur.getMonth();
+  var weeks = buildMonthGrid(year, month);
+  var occs = computeOccurrencesForMonth(year, month);
+  var occsByDay = {};
+  occs.forEach(function(o){ (occsByDay[o.fecha] = occsByDay[o.fecha] || []).push(o); });
+  var todayIso = isoDate(startOfDay(new Date()));
+
+  out += '<div class="cal-nav">';
+  out += '<button type="button" class="btn btn-sm" data-action="cal-prev" aria-label="Mes anterior">‹</button>';
+  out += '<div class="cal-month-label">'+esc(MONTH_FULL[month])+' '+year+'</div>';
+  out += '<button type="button" class="btn btn-sm" data-action="cal-next" aria-label="Mes siguiente">›</button>';
+  out += '</div>';
+
+  out += '<div class="cal-grid">';
+  ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].forEach(function(l){ out += '<div class="cal-weekday">'+l+'</div>'; });
+  weeks.forEach(function(week){
+    week.forEach(function(day){
+      var dayOccs = occsByDay[day.fecha] || [];
+      var isToday = day.fecha === todayIso;
+      var isSelected = local.calSelected === day.fecha;
+      var classes = 'cal-day'+(day.inMonth?'':' outside')+(isToday?' today':'')+(dayOccs.length?' has-class':'')+(isSelected?' selected':'');
+      out += '<button type="button" class="'+classes+'" data-action="cal-pick" data-fecha="'+day.fecha+'"'+(dayOccs.length?'':' disabled')+'>';
+      out += '<span class="cal-daynum">'+day.dateObj.getDate()+'</span>';
+      if (dayOccs.length){
+        out += '<span class="cal-dots">';
+        dayOccs.slice(0,4).forEach(function(o){
+          var ocupadas = reservasDe(o.fecha, o.id_horario);
+          var lleno = ocupadas.length >= o.cupo_maximo;
+          var going = local.memberId && ocupadas.some(function(r){ return r.id_deportista === local.memberId; });
+          out += '<span class="cal-dot'+(going?' going':lleno?' lleno':'')+'"></span>';
+        });
+        out += '</span>';
       }
-      out += '</div></div>';
+      out += '</button>';
     });
-    out += '</div>';
   });
+  out += '</div>';
+
+  if (local.calSelected){
+    var selOccs = occsByDay[local.calSelected];
+    out += selOccs && selOccs.length ? renderDayDetail(local.calSelected, selOccs) : '<div class="empty">No hay clases ese día.</div>';
+  }
+  return out;
+}
+
+function renderDayDetail(fecha, occs){
+  var d = new Date(fecha+'T00:00:00');
+  var out = '<div class="day-detail"><div class="week-label">'+esc(DAY_LABEL[isoWeekday(d)])+' '+fmtDateShort(d)+'</div><div class="occ-grid">';
+  occs.forEach(function(o){
+    var ocupadas = reservasDe(o.fecha, o.id_horario);
+    var lleno = ocupadas.length >= o.cupo_maximo;
+    var going = local.memberId && ocupadas.some(function(r){ return r.id_deportista === local.memberId; });
+    var miReserva = going ? ocupadas.filter(function(r){ return r.id_deportista === local.memberId; })[0] : null;
+    out += '<div class="card">';
+    out += '<div class="occ-time">'+esc(o.horario)+'</div>';
+    out += '<div class="occ-cupo'+(lleno?' lleno':'')+'">'+ocupadas.length+' / '+o.cupo_maximo+' cupos'+(lleno?' · lleno':'')+'</div>';
+    out += '<div class="occ-footer">';
+    out += going ? '<span class="going-badge">✓ Vas a ir</span>' : '<span></span>';
+    if (going){
+      out += '<button type="button" class="btn btn-sm" data-action="cancelar" data-reserva="'+miReserva.id_reserva+'">Cancelar</button>';
+    } else {
+      out += '<button type="button" class="btn btn-sm btn-primary" data-action="reservar" data-fecha="'+o.fecha+'" data-horario="'+o.id_horario+'"'+(lleno?' disabled':'')+'>'+(lleno?'Lleno':'Reservar')+'</button>';
+    }
+    out += '</div></div>';
+  });
+  out += '</div></div>';
+  return out;
+}
+
+function viewCalendarioAdmin(){
+  var out = '<div class="panel"><h3>Calendario de clases</h3><p class="panel-desc">Libera las fechas en que SÍ habrá clase este mes (por ejemplo, si hay un feriado simplemente no la liberes). Mientras una fecha no esté liberada acá, nadie puede reservarla, aunque corresponda al horario semanal de siempre.</p></div>';
+
+  var cur = new Date(local.adminCalCursor+'T00:00:00');
+  var year = cur.getFullYear(), month = cur.getMonth();
+  var weeks = buildMonthGrid(year, month);
+  var cands = candidatosEntre(new Date(year, month, 1), new Date(year, month+1, 0));
+  var candsByDay = {};
+  cands.forEach(function(c){ (candsByDay[c.fecha] = candsByDay[c.fecha] || []).push(c); });
+  var todayIso = isoDate(startOfDay(new Date()));
+
+  out += '<div class="cal-nav">';
+  out += '<button type="button" class="btn btn-sm" data-action="admincal-prev" aria-label="Mes anterior">‹</button>';
+  out += '<div class="cal-month-label">'+esc(MONTH_FULL[month])+' '+year+'</div>';
+  out += '<button type="button" class="btn btn-sm" data-action="admincal-next" aria-label="Mes siguiente">›</button>';
+  out += '</div>';
+
+  out += '<div class="cal-grid">';
+  ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].forEach(function(l){ out += '<div class="cal-weekday">'+l+'</div>'; });
+  weeks.forEach(function(week){
+    week.forEach(function(day){
+      var dayCands = candsByDay[day.fecha] || [];
+      var isToday = day.fecha === todayIso;
+      var isSelected = local.adminCalSelected === day.fecha;
+      var algunaLiberada = dayCands.some(function(c){ return fechaLiberada(c.id_horario, c.fecha); });
+      var classes = 'cal-day'+(day.inMonth?'':' outside')+(isToday?' today':'')+(dayCands.length?' has-class':'')+(isSelected?' selected':'');
+      out += '<button type="button" class="'+classes+'" data-action="admincal-pick" data-fecha="'+day.fecha+'"'+(dayCands.length?'':' disabled')+'>';
+      out += '<span class="cal-daynum">'+day.dateObj.getDate()+'</span>';
+      if (dayCands.length){
+        out += '<span class="cal-dots">';
+        dayCands.slice(0,4).forEach(function(c){
+          var lib = fechaLiberada(c.id_horario, c.fecha);
+          out += '<span class="cal-dot'+(lib?' going':'')+'"></span>';
+        });
+        out += '</span>';
+      }
+      out += '</button>';
+    });
+  });
+  out += '</div>';
+
+  if (local.adminCalSelected){
+    var selCands = candsByDay[local.adminCalSelected];
+    out += selCands && selCands.length ? renderCalendarioDayDetail(local.adminCalSelected, selCands) : '<div class="empty">Ese día no corresponde a ningún horario semanal activo.</div>';
+  }
+  return out;
+}
+
+function renderCalendarioDayDetail(fecha, cands){
+  var d = new Date(fecha+'T00:00:00');
+  var out = '<div class="day-detail"><div class="week-label">'+esc(DAY_LABEL[isoWeekday(d)])+' '+fmtDateShort(d)+'</div><div class="occ-grid">';
+  cands.forEach(function(c){
+    var lib = fechaLiberada(c.id_horario, c.fecha);
+    out += '<div class="card">';
+    out += '<div class="occ-time">'+esc(c.horario)+'</div>';
+    out += '<div class="occ-cupo'+(lib?'':' lleno')+'">'+(lib ? 'Liberada: se puede reservar' : 'No liberada todavía')+'</div>';
+    out += '<div class="occ-footer"><span></span>';
+    if (lib){
+      out += '<button type="button" class="btn btn-sm" data-action="quitar-fecha" data-horario="'+c.id_horario+'" data-fecha="'+c.fecha+'">Quitar</button>';
+    } else {
+      out += '<button type="button" class="btn btn-sm btn-primary" data-action="liberar-fecha" data-horario="'+c.id_horario+'" data-fecha="'+c.fecha+'">Liberar</button>';
+    }
+    out += '</div></div>';
+  });
+  out += '</div></div>';
   return out;
 }
 
@@ -523,12 +747,14 @@ function viewSocios(){
     .sort(function(a,b){ return a.nombre.localeCompare(b.nombre); })
     .forEach(function(d){
       out += '<div class="roster-row">';
-      out += '<div class="row-grow">'+esc(d.nombre)+(d.mes_autorizado?' <span class="muted" style="font-size:12px;">· autorizado hasta '+esc(d.mes_autorizado)+'</span>':'')+'</div>';
+      out += '<div class="row-grow">'+esc(d.nombre)+(d.mes_autorizado?' <span class="muted" style="font-size:12px;">· autorizado: '+esc(d.mes_autorizado)+'</span>':' <span class="muted" style="font-size:12px;">· sin mes autorizado</span>')+'</div>';
       out += '<span class="tabular" style="min-width:70px;">'+d.clases_disponibles+' clases</span>';
       out += '<button type="button" class="btn btn-sm" data-action="ajustar" data-id="'+d.id+'" data-delta="-1">-1</button>';
       out += '<button type="button" class="btn btn-sm btn-primary" data-action="ajustar" data-id="'+d.id+'" data-delta="1">+1</button>';
       out += '<button type="button" class="btn btn-sm btn-primary" data-action="ajustar" data-id="'+d.id+'" data-delta="4">+4</button>';
       out += '<button type="button" class="btn btn-sm btn-primary" data-action="ajustar" data-id="'+d.id+'" data-delta="8">+8</button>';
+      out += '<select class="select-sm" data-mes-manual="'+d.id+'">'+monthOptionsHtml(d.mes_autorizado)+'</select>';
+      out += '<button type="button" class="btn btn-sm" data-action="fijar-mes" data-id="'+d.id+'">Fijar mes</button>';
       out += '</div>';
     });
   out += '</div>';
@@ -545,8 +771,9 @@ function viewPagosPendientes(){
     pendientes.forEach(function(p){
       out += '<div class="roster-row">';
       out += '<div class="row-grow">'+esc(p.nombre)+
-        ' <span class="muted" style="font-size:12px;">· '+esc(p.nombre_plan||'')+' · '+esc(p.mes_entrenamiento||'')+' · '+esc(p.fecha_pago||'')+'</span></div>';
+        ' <span class="muted" style="font-size:12px;">· '+esc(p.nombre_plan||'')+' · dice "'+esc(p.mes_entrenamiento||'')+'" · '+esc(p.fecha_pago||'')+'</span></div>';
       out += '<span class="tabular" style="min-width:70px;">+'+p.n_clases+' clases</span>';
+      out += '<select class="select-sm" data-mes-pago="'+esc(p.id_pago)+'">'+monthOptionsHtml(isoDate(new Date()).slice(0,7))+'</select>';
       out += '<button type="button" class="btn btn-sm btn-primary" data-action="autorizar" data-pago="'+esc(p.id_pago)+'">Autorizar</button>';
       out += '</div>';
     });
@@ -619,8 +846,23 @@ document.getElementById('app').addEventListener('click', function(e){
   else if (action === 'reservar') { var occ = { fecha: t.dataset.fecha, id_horario: t.dataset.horario }; ensureIdentity(function(){ reservar(occ); }); }
   else if (action === 'cancelar') cancelar(t.dataset.reserva);
   else if (action === 'ajustar') ajustarSaldo(t.dataset.id, Number(t.dataset.delta));
-  else if (action === 'autorizar') autorizarPago(t.dataset.pago);
+  else if (action === 'autorizar') {
+    var selPago = document.querySelector('[data-mes-pago="'+t.dataset.pago+'"]');
+    autorizarPago(t.dataset.pago, selPago ? selPago.value : '');
+  }
+  else if (action === 'fijar-mes') {
+    var selManual = document.querySelector('[data-mes-manual="'+t.dataset.id+'"]');
+    fijarMes(t.dataset.id, selManual ? selManual.value : '');
+  }
   else if (action === 'guardar-asistencia') guardarAsistencia(t.dataset.fecha, t.dataset.horario);
+  else if (action === 'cal-prev') { local.calCursor = isoDate(addMonths(local.calCursor, -1)); local.calSelected = null; render(); }
+  else if (action === 'cal-next') { local.calCursor = isoDate(addMonths(local.calCursor, 1)); local.calSelected = null; render(); }
+  else if (action === 'cal-pick') { local.calSelected = (local.calSelected === t.dataset.fecha) ? null : t.dataset.fecha; render(); }
+  else if (action === 'admincal-prev') { local.adminCalCursor = isoDate(addMonths(local.adminCalCursor, -1)); local.adminCalSelected = null; render(); }
+  else if (action === 'admincal-next') { local.adminCalCursor = isoDate(addMonths(local.adminCalCursor, 1)); local.adminCalSelected = null; render(); }
+  else if (action === 'admincal-pick') { local.adminCalSelected = (local.adminCalSelected === t.dataset.fecha) ? null : t.dataset.fecha; render(); }
+  else if (action === 'liberar-fecha') liberarFecha(t.dataset.horario, t.dataset.fecha);
+  else if (action === 'quitar-fecha') quitarFecha(t.dataset.horario, t.dataset.fecha);
 });
 document.getElementById('modal-root').addEventListener('click', function(e){
   if (e.target.dataset && e.target.dataset.action === 'backdrop') { closeModal(); return; }
