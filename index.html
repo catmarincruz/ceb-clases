@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESERVAS CLASES CEB</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Manual de marca Club Esgrima Biobío: verde-bosque + crema institucionales,
+   negro para avisos, salvia como único dato destacado; Anton en titulares,
+   Poppins en cuerpo; esquinas rectas; arcos como recurso gráfico propio. */
+:root{
+  --bg:#F0E9E0; --surface:#FFFFFF; --surface-2:#E6DCCC; --border:#D8CCB4;
+  --ink:#131514; --ink-soft:rgba(19,21,20,.72); --ink-faint:rgba(19,21,20,.52);
+  --accent:#1D4A3C; --accent-strong:#12302A; --accent-soft:#DEE8E2; --accent-ink:#F0E9E0;
+  --good:#3E6B57; --good-soft:#DEE8E2; --bad:#131514; --bad-soft:#E6DCCC;
+  --shadow: 0 1px 2px rgba(19,21,20,0.06), 0 8px 20px -14px rgba(19,21,20,0.22);
+  --radius: 0px;
+  --arco: rgba(29,74,60,.10);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --surface:#131514; --surface-2:#1D1F1E; --border:#2C2E2C;
+    --ink:#F0E9E0; --ink-soft:rgba(240,233,224,.78); --ink-faint:#8E8E8A;
+    --accent:#8FB5A1; --accent-strong:#ACC9BB; --accent-soft:#1F2E28; --accent-ink:#12302A;
+    --good:#8FB5A1; --good-soft:#1F2E28; --bad:#F0E9E0; --bad-soft:#1D1F1E;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 20px -14px rgba(0,0,0,0.6);
+    --arco: rgba(143,181,161,.14);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --surface:#131514; --surface-2:#1D1F1E; --border:#2C2E2C;
+  --ink:#F0E9E0; --ink-soft:rgba(240,233,224,.78); --ink-faint:#8E8E8A;
+  --accent:#8FB5A1; --accent-strong:#ACC9BB; --accent-soft:#1F2E28; --accent-ink:#12302A;
+  --good:#8FB5A1; --good-soft:#1F2E28; --bad:#F0E9E0; --bad-soft:#1D1F1E;
+  --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 20px -14px rgba(0,0,0,0.6);
+  --arco: rgba(143,181,161,.14);
+  color-scheme: dark;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Poppins", "Montserrat", system-ui, -apple-system, Segoe UI, sans-serif;
+  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  position:relative;
+}
+/* arcos: recurso gráfico propio de la marca, máximo dos, saliendo del borde */
+body::before, body::after{
+  content:""; position:fixed; width:340px; height:340px; border-radius:50%;
+  border:26px solid var(--arco); pointer-events:none; z-index:0;
+}
+body::before{ top:-170px; left:-170px; }
+body::after{ bottom:-170px; right:-170px; }
+#app{position:relative; z-index:1;}
+@media (prefers-reduced-motion: no-preference){
+  .btn, .card, .chip, .tab, .modal-panel{transition:transform .12s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;}
+}
+h1,h2,h3{font-family:"Anton", "Bebas Neue", sans-serif; text-transform:uppercase; letter-spacing:.015em; text-wrap:balance; margin:0; font-weight:400;}
+.eyebrow{font-family:"Anton", "Bebas Neue", sans-serif; text-transform:uppercase; letter-spacing:.08em; font-size:12.5px; font-weight:400; color:var(--ink-faint);}
+.tabular{font-variant-numeric:tabular-nums;}
+#app{max-width:920px; margin:0 auto; padding:20px 18px 64px;}
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:6px 0 18px; border-bottom:2px solid var(--accent); margin-bottom:20px;}
+.brand{display:flex; align-items:center; gap:14px;}
+.brand-mark{width:60px; height:auto; display:block;}
+.brand h1{font-size:24px; letter-spacing:.02em;}
+.topbar-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.identity-chip{display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--ink-soft); background:var(--surface); border:1px solid var(--border); padding:6px 12px 6px 6px;}
+.identity-avatar{width:26px; height:26px; border-radius:50%; background:var(--accent-soft); color:var(--accent-strong); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:400; font-family:"Anton", sans-serif;}
+.identity-chip button{background:none; border:none; color:var(--accent); font-size:12.5px; cursor:pointer; padding:0; font-family:inherit; text-decoration:underline;}
+.btn{appearance:none; border:1px solid var(--border); background:var(--surface); color:var(--ink); font-family:"Poppins", sans-serif; font-size:13px; font-weight:600; padding:9px 15px; cursor:pointer; letter-spacing:.02em;}
+.btn:hover{border-color:var(--accent);}
+.btn:active{transform:translateY(1px);}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+.btn-ghost{background:transparent;}
+.btn-primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+.btn-primary:hover{background:var(--accent-strong); border-color:var(--accent-strong);}
+.btn-danger{background:transparent; border-color:var(--border); color:var(--ink-soft);}
+.btn-sm{padding:6px 11px; font-size:12px;}
+.btn[disabled]{opacity:.5; cursor:not-allowed;}
+.banner{padding:11px 16px; font-size:13.5px; margin-bottom:18px; display:flex; align-items:center; gap:10px; border:1px solid var(--border);}
+.banner-warn{background:var(--surface-2); color:var(--ink); border-color:var(--ink-faint);}
+.banner-info{background:var(--accent-soft); color:var(--accent-strong);}
+.tabs{display:flex; gap:4px; background:var(--surface-2); padding:4px; margin-bottom:20px; flex-wrap:wrap;}
+.tab{border:none; background:transparent; font-family:"Anton", sans-serif; font-weight:400; font-size:14px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); padding:8px 14px; cursor:pointer;}
+.tab[aria-selected="true"]{background:var(--surface); color:var(--accent); box-shadow:var(--shadow);}
+.hero{background:var(--accent); color:var(--accent-ink); padding:20px 22px; margin-bottom:22px; box-shadow:var(--shadow); display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+.hero-eyebrow{text-transform:uppercase; letter-spacing:.1em; font-size:12px; font-weight:400; opacity:.85; font-family:"Anton", sans-serif;}
+.hero-title{font-size:24px; font-weight:400; line-height:1.1; margin-top:4px; font-family:"Anton", sans-serif; text-transform:uppercase;}
+.hero-count{font-family:"Anton", sans-serif; font-size:30px; font-weight:400; text-align:right;}
+.hero-count small{display:block; font-family:"Poppins"; font-size:11px; font-weight:500; text-transform:uppercase; letter-spacing:.06em; opacity:.85;}
+.week-label{font-size:12.5px; font-weight:400; color:var(--ink-faint); margin:22px 0 10px; text-transform:uppercase; letter-spacing:.08em; font-family:"Anton", sans-serif;}
+.week-label:first-of-type{margin-top:0;}
+.occ-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(240px,1fr)); gap:12px;}
+.card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:16px; box-shadow:var(--shadow);}
+.occ-day{font-family:"Anton", sans-serif; font-weight:400; font-size:16px; text-transform:uppercase; letter-spacing:.02em;}
+.occ-time{font-size:13px; color:var(--ink-soft); margin:2px 0 10px;}
+.occ-cupo{font-size:12.5px; color:var(--ink-faint); margin-bottom:12px;}
+.occ-cupo.lleno{display:inline-block; background:var(--ink); color:var(--bg); font-weight:600; padding:2px 8px;}
+.occ-footer{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.going-badge{font-size:12.5px; font-weight:600; color:var(--good);}
+.empty{color:var(--ink-faint); font-size:13.5px; background:var(--surface); border:1px dashed var(--border); border-radius:var(--radius); padding:26px; text-align:center;}
+.panel{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:20px; margin-bottom:16px; box-shadow:var(--shadow);}
+.panel h3{font-size:18px; margin-bottom:5px;}
+.panel-desc{font-size:13px; color:var(--ink-faint); margin-bottom:16px; font-family:"Poppins", sans-serif;}
+.field-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:10px;}
+.field{display:flex; flex-direction:column; gap:4px;}
+.field label{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); font-weight:600; font-family:"Poppins", sans-serif;}
+input[type=text], input[type=number], input[type=password], input[type=date], select{
+  font-family:"Poppins", sans-serif; font-size:14px; padding:8px 10px; border-radius:var(--radius); border:1px solid var(--border); background:var(--bg); color:var(--ink); min-width:0;
+}
+input:focus-visible, select:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+.row-grow{flex:1; min-width:140px;}
+.roster-row, .att-line{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border); flex-wrap:wrap;}
+.roster-row:last-child{border-bottom:none;}
+.muted{color:var(--ink-faint); font-size:12.5px;}
+.checkline{display:flex; align-items:center; gap:8px; font-size:14px;}
+.checkline input{width:17px; height:17px;}
+.toast-root{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:80; display:flex; flex-direction:column; gap:8px; align-items:center;}
+.toast{background:var(--ink); color:var(--bg); font-size:13px; padding:9px 16px; box-shadow:var(--shadow); font-family:"Poppins", sans-serif;}
+.modal-backdrop{position:fixed; inset:0; background:rgba(19,21,20,.55); display:flex; align-items:center; justify-content:center; padding:20px; z-index:60;}
+.modal-panel{background:var(--surface); border-radius:0; padding:24px; width:100%; max-width:380px; box-shadow:var(--shadow); border-top:3px solid var(--accent);}
+.modal-panel h3{font-size:19px; margin-bottom:6px;}
+.modal-panel p{font-size:13.5px; color:var(--ink-soft); margin:0 0 16px; font-family:"Poppins", sans-serif;}
+.modal-actions{display:flex; gap:8px; justify-content:flex-end; margin-top:18px;}
+.modal-error{color:var(--ink); font-weight:600; font-size:12.5px; margin-top:8px;}
+a{color:var(--accent);}
+::selection{background:var(--accent-soft);}
+@media (max-width:520px){ .brand h1{font-size:19px;} .brand-mark{width:46px;} .hero-title{font-size:20px;} .hero-count{font-size:24px;} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <picture>
+        <source srcset="ceb-logo-fondo-crema.png" media="(prefers-color-scheme: dark)">
+        <img class="brand-mark" src="ceb-logo-transparente.png" alt="Escudo Club Esgrima Biobío">
+      </picture>
+      <div>
+        <h1>RESERVAS CLASES CEB</h1>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div id="identity-chip"></div>
+      <button type="button" class="btn btn-ghost" data-action="toggle-admin" id="admin-toggle-btn">Administración</button>
+    </div>
+  </header>
+  <div id="banner-area"></div>
+  <nav id="admin-tabs"></nav>
+  <main id="view-root"><div class="empty">Cargando…</div></main>
+</div>
+<div id="modal-root"></div>
+<div class="toast-root" id="toast-root"></div>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN — pega aquí la URL de tu Apps Script ya desplegado,
+   algo como:
+   https://script.google.com/macros/s/AKfycb.../exec
+   ===================================================================== */
+var API_URL = "https://script.google.com/macros/s/AKfycbz7HlXwUTNwpIfbNovzN9jC2sMH9HYxtsXM5C6ygLtJ6C09vJ5kPPIhzeFAXnPlijqu/exec";
+
+var DAY_TO_ISO = {
+  'lunes': 1, 'martes': 2, 'miercoles': 3, 'miércoles': 3,
+  'jueves': 4, 'viernes': 5, 'sabado': 6, 'sábado': 6, 'domingo': 7
+};
+var DAY_LABEL = { 1:'Lunes', 2:'Martes', 3:'Miércoles', 4:'Jueves', 5:'Viernes', 6:'Sábado', 7:'Domingo' };
+var MONTH_ABBR = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+var state = { deportistas: [], horarios: [], reservas: [], pagosPendientes: [], pinSet: false, loaded: false };
+var local = {
+  memberId: localStorage.getItem('esgrima.memberId') || null,
+  isAdmin: sessionStorage.getItem('esgrima.isAdmin') === '1',
+  adminPin: sessionStorage.getItem('esgrima.adminPin') || '',
+  tab: 'reservas',
+  readOnly: false,
+  modal: null,
+  modalError: '',
+  busy: false
+};
+
+function esc(str){
+  return String(str == null ? '' : str).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function pad2(n){ return n < 10 ? '0'+n : ''+n; }
+function isoDate(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function startOfDay(d){ var x = new Date(d); x.setHours(0,0,0,0); return x; }
+function addDays(d,n){ var x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function isoWeekday(d){ return ((d.getDay()+6)%7)+1; }
+function mondayOf(d){ return addDays(startOfDay(d), -(isoWeekday(d)-1)); }
+function fmtDateShort(d){ return d.getDate()+' '+MONTH_ABBR[d.getMonth()]; }
+function initials(name){
+  var parts = String(name||'').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return '?';
+  if (parts.length === 1) return parts[0].slice(0,2).toUpperCase();
+  return (parts[0][0]+parts[1][0]).toUpperCase();
+}
+function diaIso(diaSemana){
+  var k = String(diaSemana||'').trim().toLowerCase();
+  return DAY_TO_ISO[k] || null;
+}
+function deportistaById(id){
+  for (var i=0;i<state.deportistas.length;i++) if (state.deportistas[i].id === id) return state.deportistas[i];
+  return null;
+}
+function horarioById(id){
+  for (var i=0;i<state.horarios.length;i++) if (state.horarios[i].id === id) return state.horarios[i];
+  return null;
+}
+
+function computeOccurrences(weeksBack, weeksForward){
+  var today = startOfDay(new Date());
+  var from = addDays(today, -weeksBack*7);
+  var to = addDays(today, weeksForward*7);
+  var out = [];
+  for (var d = from; d <= to; d = addDays(d,1)){
+    var wd = isoWeekday(d);
+    for (var i=0;i<state.horarios.length;i++){
+      var h = state.horarios[i];
+      if (diaIso(h.dia_semana) === wd){
+        out.push({ fecha: isoDate(d), dateObj: new Date(d), id_horario: h.id, horario: h.horario, cupo_maximo: h.cupo_maximo, day: wd });
+      }
+    }
+  }
+  out.sort(function(a,b){ return a.dateObj - b.dateObj || a.horario.localeCompare(b.horario); });
+  return out;
+}
+function groupByWeek(occs){
+  var today = startOfDay(new Date());
+  var thisMonday = mondayOf(today);
+  var groups = []; var byStart = {};
+  occs.forEach(function(o){
+    var wk = isoDate(mondayOf(o.dateObj));
+    if (!byStart[wk]) { byStart[wk] = []; groups.push(wk); }
+    byStart[wk].push(o);
+  });
+  groups.sort();
+  return groups.map(function(wk){
+    var wkDate = new Date(wk);
+    var diffWeeks = Math.round((wkDate - thisMonday)/(7*86400000));
+    var label = diffWeeks === 0 ? 'Esta semana' : diffWeeks === 1 ? 'Próxima semana' :
+      diffWeeks === -1 ? 'Semana pasada' : 'Semana del '+fmtDateShort(wkDate);
+    return { label: label, items: byStart[wk] };
+  });
+}
+function reservasDe(fecha, idHorario){
+  return state.reservas.filter(function(r){ return r.fecha_clase === fecha && r.id_horario === idHorario; });
+}
+
+function showToast(msg){
+  var root = document.getElementById('toast-root');
+  var el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(function(){ el.remove(); }, 3200);
+}
+
+var ERROR_MSG = {
+  CUPO_LLENO: 'Esa clase ya está llena.',
+  SIN_SALDO: 'No tienes clases disponibles. Pídele a la administradora que te autorice más.',
+  YA_RESERVADO: 'Ya tenías reservado ese cupo.',
+  DEPORTISTA_INVALIDO: 'No encontramos tu registro de alumno.',
+  HORARIO_INVALIDO: 'Ese horario ya no existe.',
+  RESERVA_INVALIDA: 'Esa reserva ya no está activa.',
+  NO_AUTORIZADO: 'Esa reserva no te pertenece.',
+  PIN_INCORRECTO: 'PIN incorrecto.',
+  PIN_YA_EXISTE: 'Ya existe un PIN configurado.',
+  PAGO_INVALIDO: 'No encontramos ese pago en la planilla.',
+  PAGO_YA_AUTORIZADO: 'Ese pago ya había sido autorizado.',
+  PLAN_SIN_CLASES: 'Ese plan no otorga clases.',
+  SERVIDOR_OCUPADO: 'El servidor está ocupado, intenta de nuevo en un momento.',
+  ERROR_SERVIDOR: 'Hubo un error inesperado.'
+};
+function errorMsg(code){ return ERROR_MSG[code] || ('Error: '+code); }
+
+// ---------------------------------------------------------------------
+// Llamadas a la API
+// ---------------------------------------------------------------------
+function apiGet(){
+  return fetch(API_URL + '?action=bootstrap').then(function(r){ return r.json(); });
+}
+function apiPost(payload){
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(function(r){ return r.json(); });
+}
+
+function cargarEstado(){
+  if (!API_URL) { local.readOnly = true; state.loaded = true; render(); return Promise.resolve(); }
+  return apiGet().then(function(data){
+    if (!data || data.ok === false) { showToast('No se pudo cargar la información.'); return; }
+    state.deportistas = data.deportistas || [];
+    state.horarios = data.horarios || [];
+    state.reservas = data.reservas || [];
+    state.pagosPendientes = data.pagosPendientes || [];
+    state.pinSet = !!data.pinSet;
+    state.loaded = true;
+    render();
+  }).catch(function(){ showToast('No se pudo conectar con la planilla.'); state.loaded = true; render(); });
+}
+
+function reservar(occ){
+  if (!local.memberId) { openModal('identity', { then: function(){ reservar(occ); } }); return; }
+  if (local.busy) return;
+  local.busy = true;
+  apiPost({ action: 'reservar', id_deportista: local.memberId, fecha_clase: occ.fecha, id_horario: occ.id_horario })
+    .then(function(res){
+      local.busy = false;
+      if (!res.ok) { showToast(errorMsg(res.error)); return; }
+      var dep = deportistaById(local.memberId);
+      if (dep) dep.clases_disponibles = res.saldo_restante;
+      state.reservas.push({ id_reserva: res.id_reserva, id_deportista: local.memberId, fecha_clase: occ.fecha, id_horario: occ.id_horario });
+      showToast('¡Reserva confirmada!');
+      render();
+    }).catch(function(){ local.busy = false; showToast('No se pudo reservar. Intenta de nuevo.'); render(); });
+}
+function cancelar(idReserva){
+  if (local.busy) return;
+  local.busy = true;
+  apiPost({ action: 'cancelar', id_reserva: idReserva, id_deportista: local.memberId })
+    .then(function(res){
+      local.busy = false;
+      if (!res.ok) { showToast(errorMsg(res.error)); return; }
+      state.reservas = state.reservas.filter(function(r){ return r.id_reserva !== idReserva; });
+      var dep = deportistaById(local.memberId);
+      if (dep && res.saldo_restante != null) dep.clases_disponibles = res.saldo_restante;
+      showToast('Reserva cancelada.');
+      render();
+    }).catch(function(){ local.busy = false; showToast('No se pudo cancelar.'); render(); });
+}
+
+function ensureIdentity(afterFn){
+  if (local.memberId && deportistaById(local.memberId)) { afterFn(); return; }
+  openModal('identity', { then: afterFn });
+}
+
+function toggleAdminPanel(){
+  if (local.isAdmin){
+    local.isAdmin = false; local.adminPin = '';
+    sessionStorage.removeItem('esgrima.isAdmin'); sessionStorage.removeItem('esgrima.adminPin');
+    local.tab = 'reservas'; render();
+  } else {
+    openModal('adminlogin');
+  }
+}
+function submitAdminLogin(pin){
+  pin = String(pin||'').trim();
+  if (!pin) { local.modalError = 'Escribe un PIN.'; renderModal(); return; }
+  if (!state.pinSet){
+    apiPost({ action:'set_pin', pin: pin }).then(function(res){
+      if (!res.ok) { local.modalError = errorMsg(res.error); renderModal(); return; }
+      state.pinSet = true;
+      local.isAdmin = true; local.adminPin = pin;
+      sessionStorage.setItem('esgrima.isAdmin','1'); sessionStorage.setItem('esgrima.adminPin', pin);
+      closeModal();
+    });
+    return;
+  }
+  // Para planes ya con PIN creado, lo validamos probando un ajuste inocuo (delta 0).
+  apiPost({ action:'ajustar_saldo', pin: pin, id_deportista: (state.deportistas[0]||{}).id, delta: 0 }).then(function(res){
+    if (res.error === 'PIN_INCORRECTO') { local.modalError = 'PIN incorrecto.'; renderModal(); return; }
+    local.isAdmin = true; local.adminPin = pin;
+    sessionStorage.setItem('esgrima.isAdmin','1'); sessionStorage.setItem('esgrima.adminPin', pin);
+    closeModal();
+  });
+}
+
+function ajustarSaldo(idDeportista, delta){
+  apiPost({ action:'ajustar_saldo', pin: local.adminPin, id_deportista: idDeportista, delta: delta })
+    .then(function(res){
+      if (!res.ok) { showToast(errorMsg(res.error)); return; }
+      var dep = deportistaById(idDeportista);
+      if (dep) dep.clases_disponibles = res.saldo_restante;
+      render();
+    }).catch(function(){ showToast('No se pudo ajustar el saldo.'); });
+}
+
+function autorizarPago(idPago){
+  if (local.busy) return;
+  local.busy = true;
+  apiPost({ action:'autorizar_pago', pin: local.adminPin, id_pago: idPago })
+    .then(function(res){
+      local.busy = false;
+      if (!res.ok) { showToast(errorMsg(res.error)); return; }
+      state.pagosPendientes = state.pagosPendientes.filter(function(p){ return p.id_pago !== idPago; });
+      var dep = deportistaById(res.id_deportista);
+      if (dep) { dep.clases_disponibles = res.saldo_restante; dep.mes_autorizado = res.mes_autorizado; }
+      showToast('Pago autorizado: +'+res.n_clases+' clases.');
+      render();
+    }).catch(function(){ local.busy = false; showToast('No se pudo autorizar el pago.'); });
+}
+
+function guardarAsistencia(fecha, idHorario){
+  var checks = document.querySelectorAll('[data-att-occ="'+fecha+'_'+idHorario+'"]:checked');
+  var presentes = Array.prototype.map.call(checks, function(c){ return c.value; });
+  apiPost({ action:'marcar_asistencia', pin: local.adminPin, fecha_clase: fecha, id_horario: idHorario, presentes: presentes })
+    .then(function(res){
+      if (!res.ok) { showToast(errorMsg(res.error)); return; }
+      showToast('Asistencia guardada (' + res.agregados + ' nuevos registros).');
+    }).catch(function(){ showToast('No se pudo guardar la asistencia.'); });
+}
+
+function commitIdentity(idDeportista, pending){
+  if (!idDeportista) { local.modalError = 'Elige tu nombre de la lista.'; renderModal(); return; }
+  local.memberId = idDeportista;
+  localStorage.setItem('esgrima.memberId', idDeportista);
+  closeModal();
+  if (pending) pending();
+  else render();
+}
+
+function openModal(type, payload){ local.modal = { type: type, payload: payload||null }; local.modalError=''; renderModal(); }
+function closeModal(){ local.modal = null; local.modalError=''; renderModal(); }
+
+// ---------------------------------------------------------------------
+// Render
+// ---------------------------------------------------------------------
+function render(){
+  renderIdentityChip();
+  renderBanner();
+  renderAdminTabs();
+  renderView();
+  renderModal();
+  document.getElementById('admin-toggle-btn').textContent = local.isAdmin ? 'Salir de administración' : 'Administración';
+}
+
+function renderIdentityChip(){
+  var el = document.getElementById('identity-chip');
+  var dep = local.memberId ? deportistaById(local.memberId) : null;
+  if (dep){
+    el.innerHTML = '<span class="identity-chip"><span class="identity-avatar">'+esc(initials(dep.nombre))+'</span>'+
+      esc(dep.nombre)+' · <span class="tabular">'+dep.clases_disponibles+'</span> clases '+
+      '<button type="button" data-action="change-identity">cambiar</button></span>';
+  } else {
+    el.innerHTML = '<button type="button" class="btn btn-ghost btn-sm" data-action="change-identity">Soy socio/a</button>';
+  }
+}
+
+function renderBanner(){
+  var el = document.getElementById('banner-area');
+  if (!API_URL){
+    el.innerHTML = '<div class="banner banner-warn">Falta configurar la URL de la API (edita la constante API_URL al inicio del archivo, con la URL de tu Apps Script ya desplegado).</div>';
+  } else {
+    el.innerHTML = '';
+  }
+}
+
+function renderAdminTabs(){
+  var nav = document.getElementById('admin-tabs');
+  if (!local.isAdmin) { nav.innerHTML = ''; return; }
+  var tabs = [['reservas','Reservas'],['socios','Socios'],['asistencia','Asistencia']];
+  nav.innerHTML = '<div class="tabs" role="tablist">' + tabs.map(function(t){
+    return '<button type="button" class="tab" role="tab" aria-selected="'+(local.tab===t[0])+'" data-action="set-tab" data-tab="'+t[0]+'">'+t[1]+'</button>';
+  }).join('') + '</div>';
+}
+
+function renderView(){
+  var root = document.getElementById('view-root');
+  if (!state.loaded) { root.innerHTML = '<div class="empty">Cargando…</div>'; return; }
+  if (local.isAdmin && local.tab === 'socios') { root.innerHTML = viewSocios(); return; }
+  if (local.isAdmin && local.tab === 'asistencia') { root.innerHTML = viewAsistencia(); return; }
+  root.innerHTML = viewReservas();
+}
+
+function avatarCount(fecha, idHorario){
+  return reservasDe(fecha, idHorario).length;
+}
+
+function viewReservas(){
+  if (!state.horarios.length){
+    return '<div class="empty">Aún no hay horarios cargados en la planilla. Agrega filas en la hoja <strong>horarios</strong> (con día y cupo).</div>';
+  }
+  var occs = computeOccurrences(0, 3);
+  if (!occs.length) return '<div class="empty">No hay clases próximas en las semanas siguientes.</div>';
+  var next = occs[0];
+  var out = '';
+  out += '<div class="hero"><div><div class="hero-eyebrow">Próxima clase</div>';
+  out += '<div class="hero-title">'+esc(DAY_LABEL[next.day])+' '+fmtDateShort(next.dateObj)+' · '+esc(next.horario)+'</div></div>';
+  out += '<div class="hero-count tabular">'+avatarCount(next.fecha, next.id_horario)+'<small>de '+next.cupo_maximo+' cupos</small></div></div>';
+
+  var groups = groupByWeek(occs);
+  groups.forEach(function(g){
+    out += '<div class="week-label">'+esc(g.label)+'</div><div class="occ-grid">';
+    g.items.forEach(function(o){
+      var ocupadas = reservasDe(o.fecha, o.id_horario);
+      var lleno = ocupadas.length >= o.cupo_maximo;
+      var going = local.memberId && ocupadas.some(function(r){ return r.id_deportista === local.memberId; });
+      var miReserva = going ? ocupadas.filter(function(r){ return r.id_deportista === local.memberId; })[0] : null;
+      out += '<div class="card">';
+      out += '<div class="occ-day">'+esc(DAY_LABEL[o.day])+' '+fmtDateShort(o.dateObj)+'</div>';
+      out += '<div class="occ-time">'+esc(o.horario)+'</div>';
+      out += '<div class="occ-cupo'+(lleno?' lleno':'')+'">'+ocupadas.length+' / '+o.cupo_maximo+' cupos'+(lleno?' · lleno':'')+'</div>';
+      out += '<div class="occ-footer">';
+      out += going ? '<span class="going-badge">✓ Vas a ir</span>' : '<span></span>';
+      if (going){
+        out += '<button type="button" class="btn btn-sm" data-action="cancelar" data-reserva="'+miReserva.id_reserva+'">Cancelar</button>';
+      } else {
+        out += '<button type="button" class="btn btn-sm btn-primary" data-action="reservar" data-fecha="'+o.fecha+'" data-horario="'+o.id_horario+'"'+(lleno?' disabled':'')+'>'+(lleno?'Lleno':'Reservar')+'</button>';
+      }
+      out += '</div></div>';
+    });
+    out += '</div>';
+  });
+  return out;
+}
+
+function viewSocios(){
+  var out = '';
+  out += viewPagosPendientes();
+  out += '<div class="panel"><h3>Socios</h3><p class="panel-desc">Saldo de clases autorizadas. Ajusta +/- cuando un alumno pague o uses un crédito manualmente.</p>';
+  state.deportistas.filter(function(d){ return d.estado === 'activo'; })
+    .sort(function(a,b){ return a.nombre.localeCompare(b.nombre); })
+    .forEach(function(d){
+      out += '<div class="roster-row">';
+      out += '<div class="row-grow">'+esc(d.nombre)+(d.mes_autorizado?' <span class="muted" style="font-size:12px;">· autorizado hasta '+esc(d.mes_autorizado)+'</span>':'')+'</div>';
+      out += '<span class="tabular" style="min-width:70px;">'+d.clases_disponibles+' clases</span>';
+      out += '<button type="button" class="btn btn-sm" data-action="ajustar" data-id="'+d.id+'" data-delta="-1">-1</button>';
+      out += '<button type="button" class="btn btn-sm btn-primary" data-action="ajustar" data-id="'+d.id+'" data-delta="1">+1</button>';
+      out += '<button type="button" class="btn btn-sm btn-primary" data-action="ajustar" data-id="'+d.id+'" data-delta="4">+4</button>';
+      out += '<button type="button" class="btn btn-sm btn-primary" data-action="ajustar" data-id="'+d.id+'" data-delta="8">+8</button>';
+      out += '</div>';
+    });
+  out += '</div>';
+  return out;
+}
+
+function viewPagosPendientes(){
+  var pendientes = state.pagosPendientes || [];
+  var out = '<div class="panel"><h3>Pagos por autorizar</h3>';
+  out += '<p class="panel-desc">Pagos registrados en la hoja <strong>registros</strong> que aún no se han convertido en clases disponibles.</p>';
+  if (!pendientes.length){
+    out += '<p class="muted">No hay pagos pendientes de autorizar. 🎉</p>';
+  } else {
+    pendientes.forEach(function(p){
+      out += '<div class="roster-row">';
+      out += '<div class="row-grow">'+esc(p.nombre)+
+        ' <span class="muted" style="font-size:12px;">· '+esc(p.nombre_plan||'')+' · '+esc(p.mes_entrenamiento||'')+' · '+esc(p.fecha_pago||'')+'</span></div>';
+      out += '<span class="tabular" style="min-width:70px;">+'+p.n_clases+' clases</span>';
+      out += '<button type="button" class="btn btn-sm btn-primary" data-action="autorizar" data-pago="'+esc(p.id_pago)+'">Autorizar</button>';
+      out += '</div>';
+    });
+  }
+  out += '</div>';
+  return out;
+}
+
+function viewAsistencia(){
+  var occs = computeOccurrences(2, 0).slice().reverse();
+  var out = '<div class="panel"><h3>Asistencia</h3><p class="panel-desc">Marca quién asistió realmente (se guarda en tu hoja de asistencia existente).</p>';
+  if (!occs.length) out += '<p class="muted">No hay clases en este período.</p>';
+  occs.forEach(function(o){
+    var ocupadas = reservasDe(o.fecha, o.id_horario);
+    out += '<div style="padding:10px 0; border-bottom:1px solid var(--border);">';
+    out += '<div class="eyebrow">'+esc(DAY_LABEL[o.day])+' '+fmtDateShort(o.dateObj)+' · '+esc(o.horario)+'</div>';
+    if (!ocupadas.length) out += '<p class="muted" style="margin:6px 0;">Nadie había reservado.</p>';
+    ocupadas.forEach(function(r){
+      var dep = deportistaById(r.id_deportista);
+      out += '<label class="checkline" style="margin:6px 0;"><input type="checkbox" data-att-occ="'+o.fecha+'_'+o.id_horario+'" value="'+r.id_deportista+'" checked> '+esc(dep?dep.nombre:r.id_deportista)+'</label><br>';
+    });
+    out += '<div style="margin-top:8px;"><button type="button" class="btn btn-sm btn-primary" data-action="guardar-asistencia" data-fecha="'+o.fecha+'" data-horario="'+o.id_horario+'">Guardar asistencia</button></div>';
+    out += '</div>';
+  });
+  out += '</div>';
+  return out;
+}
+
+function renderModal(){
+  var root = document.getElementById('modal-root');
+  if (!local.modal) { root.innerHTML = ''; return; }
+  var t = local.modal.type;
+  var html = '';
+  if (t === 'identity'){
+    var activos = state.deportistas.filter(function(d){ return d.estado === 'activo'; }).sort(function(a,b){ return a.nombre.localeCompare(b.nombre); });
+    html = modalShell('¿Quién eres?', 'Elige tu nombre de la lista de socios del club.',
+      '<div class="field row-grow"><select id="identity-select"><option value="">Elige tu nombre…</option>' +
+      activos.map(function(d){ return '<option value="'+d.id+'">'+esc(d.nombre)+'</option>'; }).join('') + '</select></div>',
+      [['Cancelar','close-modal',''], ['Continuar','submit-identity','btn-primary']]);
+  } else if (t === 'adminlogin'){
+    var isFirst = !state.pinSet;
+    html = modalShell(isFirst ? 'Crea un PIN de administración' : 'Ingresa el PIN',
+      isFirst ? 'Este PIN evita que cualquiera edite saldos o asistencia. Guárdalo bien.' : 'Solo la administradora debería conocerlo.',
+      '<div class="field row-grow"><input type="password" id="pin-input" placeholder="PIN" autofocus></div>',
+      [['Cancelar','close-modal',''], [isFirst?'Crear':'Entrar','submit-adminlogin','btn-primary']]);
+  }
+  root.innerHTML = '<div class="modal-backdrop" data-action="backdrop"><div class="modal-panel" role="dialog" aria-modal="true">'+html+'</div></div>';
+  var focusEl = root.querySelector('input,select');
+  if (focusEl) focusEl.focus();
+}
+function modalShell(title, desc, body, buttons){
+  var out = '<h3>'+esc(title)+'</h3><p>'+esc(desc)+'</p>'+body;
+  if (local.modalError) out += '<div class="modal-error">'+esc(local.modalError)+'</div>';
+  out += '<div class="modal-actions">'+buttons.map(function(b){
+    return '<button type="button" class="btn '+b[2]+'" data-action="'+b[1]+'">'+esc(b[0])+'</button>';
+  }).join('')+'</div>';
+  return out;
+}
+
+// ---------------------------------------------------------------------
+// Delegación de eventos
+// ---------------------------------------------------------------------
+document.getElementById('app').addEventListener('click', function(e){
+  var t = e.target.closest('[data-action]');
+  if (!t) return;
+  var action = t.dataset.action;
+  if (action === 'toggle-admin') toggleAdminPanel();
+  else if (action === 'change-identity') openModal('identity');
+  else if (action === 'set-tab') { local.tab = t.dataset.tab; render(); }
+  else if (action === 'reservar') { var occ = { fecha: t.dataset.fecha, id_horario: t.dataset.horario }; ensureIdentity(function(){ reservar(occ); }); }
+  else if (action === 'cancelar') cancelar(t.dataset.reserva);
+  else if (action === 'ajustar') ajustarSaldo(t.dataset.id, Number(t.dataset.delta));
+  else if (action === 'autorizar') autorizarPago(t.dataset.pago);
+  else if (action === 'guardar-asistencia') guardarAsistencia(t.dataset.fecha, t.dataset.horario);
+});
+document.getElementById('modal-root').addEventListener('click', function(e){
+  if (e.target.dataset && e.target.dataset.action === 'backdrop') { closeModal(); return; }
+  var t = e.target.closest('[data-action]');
+  if (!t) return;
+  var action = t.dataset.action;
+  if (action === 'close-modal') closeModal();
+  else if (action === 'submit-identity'){
+    var sel = document.getElementById('identity-select');
+    var pending = local.modal && local.modal.payload && local.modal.payload.then;
+    commitIdentity(sel ? sel.value : '', pending);
+  } else if (action === 'submit-adminlogin'){
+    var p = document.getElementById('pin-input');
+    submitAdminLogin(p ? p.value : '');
+  }
+});
+document.getElementById('modal-root').addEventListener('keydown', function(e){
+  if (e.key === 'Enter'){ var btn = document.querySelector('#modal-root .btn-primary'); if (btn) btn.click(); }
+  else if (e.key === 'Escape'){ closeModal(); }
+});
+
+cargarEstado();
+setInterval(function(){
+  if (local.modal || (local.isAdmin && local.tab === 'asistencia')) return;
+  cargarEstado();
+}, 25000);
+</script>
+</body>
+</html>
